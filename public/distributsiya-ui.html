@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributsiya — Kuryer ilovasi UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F6;
+  --surface:#FFFFFF;
+  --surface-2:#F5F7FB;
+  --ink:#0F172A;
+  --ink-2:#475569;
+  --ink-3:#94A3B8;
+  --line:#E6EAF1;
+  --brand:#2563EB;
+  --brand-2:#1D4ED8;
+  --brand-soft:#E8EFFE;
+  --green:#16A34A;
+  --green-soft:#DCFCE7;
+  --amber:#D97706;
+  --amber-soft:#FEF3C7;
+  --red:#DC2626;
+  --red-soft:#FEE2E2;
+  --violet:#7C3AED;
+  --violet-soft:#EDE9FE;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+svg{display:block}
+.page-head{max-width:1500px;margin:0 auto;padding:40px 24px 8px}
+.page-head .tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:6px 12px;border-radius:99px}
+.page-head h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:14px 0 6px}
+.page-head p{color:var(--ink-2);max-width:720px;line-height:1.55}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.legend span{font-size:12px;font-weight:500;background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:10px;color:var(--ink-2)}
+.legend b{color:var(--ink)}
+
+.gallery{max-width:1500px;margin:0 auto;padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:40px 28px;justify-items:center}
+.shot{display:flex;flex-direction:column;align-items:center;gap:14px}
+.shot-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.shot-label i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;font-size:11px;margin-right:8px}
+
+/* phone */
+.phone{width:360px;height:760px;background:#0B0F19;border-radius:48px;padding:10px;box-shadow:0 30px 60px -20px rgba(15,23,42,.35),0 0 0 1px rgba(15,23,42,.08)}
+.screen{position:relative;width:100%;height:100%;background:var(--surface-2);border-radius:38px;overflow:hidden;display:flex;flex-direction:column}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;font-size:14px;font-weight:600}
+.status .r{display:flex;gap:6px;align-items:center}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#0B0F19;border-radius:20px;z-index:5}
+.body{flex:1;overflow:hidden;padding:0 18px}
+.white .status{background:#fff}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.topbar h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);position:relative}
+.icon-btn .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff}
+
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.muted{color:var(--ink-3)}
+.small{font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.chip.green{background:var(--green-soft);color:var(--green)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.red{background:var(--red-soft);color:var(--red)}
+.chip.blue{background:var(--brand-soft);color:var(--brand)}
+.chip.gray{background:var(--surface-2);color:var(--ink-2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;font-weight:600;font-size:15px;border:0;width:100%;font-family:inherit}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.7)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{height:38px;font-size:13px;border-radius:11px}
+
+.avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.a1{background:#E0E7FF;color:#4338CA}.a2{background:#FCE7F3;color:#BE185D}.a3{background:#DCFCE7;color:#15803D}.a4{background:#FEF3C7;color:#B45309}.a5{background:#E0F2FE;color:#0369A1}
+
+/* tab bar */
+.tabbar{flex:none;height:78px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--ink-3);width:64px}
+.tab.on{color:var(--brand)}
+.tab.fab{margin-top:-26px}
+.tab.fab .f{width:54px;height:54px;border-radius:18px;background:var(--brand);display:grid;place-items:center;color:#fff;box-shadow:0 10px 20px -8px rgba(37,99,235,.8);border:4px solid #fff}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:4px;background:#0F172A}
+
+/* progress */
+.bar{height:6px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:6px}
+
+/* list */
+.row{display:flex;gap:12px;align-items:center}
+.grow{flex:1;min-width:0}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px}
+.sec-title h3{font-size:15px;font-weight:700}
+.sec-title a{font-size:12px;color:var(--brand);font-weight:600;text-decoration:none}
+
+.search{display:flex;align-items:center;gap:10px;height:46px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 14px;color:var(--ink-3);font-size:14px}
+.filters{display:flex;gap:8px;margin:12px 0 4px;overflow:hidden}
+.filters span{flex:none;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:11px;background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.filters span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.cust{padding:12px;margin-bottom:10px}
+.cust .meta{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.cust .meta div{flex:1}
+.cust .meta b{display:block;font-size:13px;margin-top:2px}
+
+.map{position:absolute;inset:0}
+.pin{position:absolute;transform:translate(-50%,-100%)}
+.pin .p{padding:5px 9px;border-radius:10px;background:#fff;font-size:11px;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.15);display:flex;gap:5px;align-items:center;white-space:nowrap}
+.pin .p:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:inherit}
+.pin .d{width:8px;height:8px;border-radius:50%}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(15,23,42,.12);padding:10px 18px 28px}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--ink-2)}
+.kv b{font-weight:600}
+
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:14px;padding:6px}
+.stepper button{width:42px;height:42px;border-radius:11px;border:0;background:#fff;font-size:20px;font-weight:600;box-shadow:var(--shadow);font-family:inherit;color:var(--ink)}
+.stepper b{font-size:22px}
+
+.timeline{position:relative;padding-left:18px}
+.timeline:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl{position:relative;padding:0 0 14px}
+.tl:before{content:"";position:absolute;left:-17px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--brand)}
+
+.ring{position:relative;width:96px;height:96px}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+
+.input{height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;color:var(--ink)}
+.input .pre{color:var(--ink-2);font-weight:600;padding-right:10px;border-right:1px solid var(--line)}
+.lbl{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 6px 2px}
+
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:7px 0}
+.check i{flex:none;width:20px;height:20px;border-radius:7px;background:var(--green-soft);color:var(--green);display:grid;place-items:center}
+
+@media (max-width:420px){
+  .gallery{padding:16px;grid-template-columns:1fr}
+  .phone{transform:scale(.92);transform-origin:top center;margin-bottom:-60px}
+  .page-head{padding:28px 16px 0}
+  .page-head h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+    <symbol id="i-bottle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v3h-4zM9 5h6l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8z"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </defs>
+</svg>
+
+<header class="page-head">
+  <span class="tag">● Mobil ilova · UI dizayn</span>
+  <h1>Distributsiya — kuryer ilovasi</h1>
+  <p>Suv (idish) yetkazib beruvchi kuryerlar uchun ilova: mijozlar bazasi, ichki Yandex xarita, oxirgi buyurtma va idishlar hisobi, 20 kunlik avtomatik eslatma. Ilova faqat kuryer roli uchun, obuna — oyiga $50.</p>
+  <div class="legend">
+    <span><b>1</b> Mijozlar haqida ma'lumot</span>
+    <span><b>2</b> Yandex Maps</span>
+    <span><b>3</b> Oxirgi buyurtma / idishlar soni</span>
+    <span><b>4</b> Eslatma — 20 kunlik sikl</span>
+    <span><b>5</b> Faqat kuryer</span>
+    <span><b>6</b> Oylik $50</span>
+  </div>
+</header>
+
+<main class="gallery">
+
+<!-- ============ 1. LOGIN ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen" style="background:#fff">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body" style="display:flex;flex-direction:column;padding:0 24px">
+      <div style="margin-top:36px;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);display:grid;place-items:center;color:#fff;box-shadow:0 14px 28px -12px rgba(37,99,235,.8)">
+        <svg width="32" height="32"><use href="#i-truck"/></svg>
+      </div>
+      <h2 style="font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:24px;line-height:1.15">Kuryer<br>paneliga kirish</h2>
+      <p class="muted" style="margin-top:8px;font-size:14px;line-height:1.5">Ilova faqat ro'yxatdan o'tgan kuryerlar uchun. Telefon raqamingizni kiriting.</p>
+
+      <div style="margin-top:28px">
+        <div class="lbl">Telefon raqam</div>
+        <div class="input"><span class="pre">🇺🇿 +998</span><span>90 123 45 67</span></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="lbl">SMS kod</div>
+        <div style="display:flex;gap:10px">
+          <div class="input" style="flex:1;justify-content:center;font-weight:700;font-size:20px">4</div>
+          <div class="input" style="flex:1;justify-content:center;font-weight:700;font-size:20px">8</div>
+          <div class="input" style="flex:1;justify-content:center;font-weight:700;font-size:20px">1</div>
+          <div class="input" style="flex:1;justify-content:center;font-weight:700;font-size:20px;border:2px solid var(--brand)"></div>
+        </div>
+        <p class="small muted" style="margin-top:10px">Kodni qayta yuborish · <b style="color:var(--ink)">0:42</b></p>
+      </div>
+
+      <div style="margin-top:auto;margin-bottom:40px">
+        <div class="row" style="background:var(--brand-soft);border-radius:14px;padding:12px;margin-bottom:14px">
+          <svg width="22" height="22" style="color:var(--brand);flex:none"><use href="#i-shield"/></svg>
+          <span style="font-size:12.5px;color:var(--brand-2);line-height:1.4"><b>Kuryer roli.</b> Admin tomonidan qo'shilgan raqamlar kirishi mumkin.</span>
+        </div>
+        <button class="btn primary">Kirish</button>
+      </div>
+    </div>
+    <div class="home-ind"></div>
+  </div></div>
+  <div class="shot-label"><i>1</i>Kirish — faqat kuryer</div>
+</section>
+
+<!-- ============ 2. DASHBOARD ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body">
+      <div class="topbar">
+        <div class="row">
+          <div class="avatar a1" style="border-radius:50%">SA</div>
+          <div><div class="small muted">Xayrli tong 👋</div><div style="font-weight:700">Sardor Aliyev</div></div>
+        </div>
+        <div class="icon-btn"><svg width="20" height="20"><use href="#i-bell"/></svg><span class="dot"></span></div>
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg,#2563EB,#1E40AF);color:#fff;padding:18px;position:relative;overflow:hidden">
+        <svg width="160" height="160" style="position:absolute;right:-30px;top:-30px;opacity:.12"><use href="#i-drop"/></svg>
+        <div style="font-size:12.5px;opacity:.8">Bugungi reja · 16 oktabr</div>
+        <div style="display:flex;align-items:flex-end;gap:8px;margin-top:6px">
+          <span style="font-size:34px;font-weight:800;letter-spacing:-.02em">12</span><span style="opacity:.8;margin-bottom:7px">/ 18 yetkazildi</span>
+        </div>
+        <div class="bar" style="background:rgba(255,255,255,.2);margin-top:10px"><i style="width:67%;background:#fff"></i></div>
+        <div style="display:flex;gap:18px;margin-top:14px;font-size:12.5px">
+          <span><b style="font-size:15px">54</b> idish berildi</span>
+          <span><b style="font-size:15px">41</b> idish qaytdi</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <div class="card">
+          <div class="row" style="gap:8px"><span class="avatar" style="width:32px;height:32px;border-radius:10px;background:var(--red-soft);color:var(--red)"><svg width="16" height="16"><use href="#i-clock"/></svg></span><span class="small muted">Muddati o'tgan</span></div>
+          <div style="font-size:22px;font-weight:800;margin-top:8px">7 <span class="small muted" style="font-weight:500">mijoz</span></div>
+        </div>
+        <div class="card">
+          <div class="row" style="gap:8px"><span class="avatar" style="width:32px;height:32px;border-radius:10px;background:var(--amber-soft);color:var(--amber)"><svg width="16" height="16"><use href="#i-bell"/></svg></span><span class="small muted">3 kun ichida</span></div>
+          <div style="font-size:22px;font-weight:800;margin-top:8px">15 <span class="small muted" style="font-weight:500">mijoz</span></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3>Keyingi manzil</h3><a href="#">Marshrut →</a></div>
+      <div class="card">
+        <div class="row">
+          <div class="avatar a2">DK</div>
+          <div class="grow">
+            <div style="font-weight:600">Dilnoza Karimova</div>
+            <div class="small muted ellip">Chilonzor 9-kv, 14-uy, 32-xon.</div>
+          </div>
+          <span class="chip blue">1.2 km</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <span class="chip gray"><svg width="12" height="12"><use href="#i-bottle"/></svg>3 idish</span>
+          <span class="chip gray"><svg width="12" height="12"><use href="#i-clock"/></svg>~6 daq</span>
+          <span class="chip red">2 kun kechikdi</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn ghost sm"><svg width="16" height="16"><use href="#i-phone"/></svg>Qo'ng'iroq</button>
+          <button class="btn primary sm"><svg width="16" height="16"><use href="#i-nav"/></svg>Yo'l</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabbar">
+      <div class="tab on"><svg width="22" height="22"><use href="#i-home"/></svg>Asosiy</div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-users"/></svg>Mijozlar</div>
+      <div class="tab fab"><div class="f"><svg width="24" height="24"><use href="#i-plus"/></svg></div></div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-map"/></svg>Xarita</div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-bell"/></svg>Eslatma</div>
+    </nav>
+    <div class="home-ind"></div>
+  </div></div>
+  <div class="shot-label"><i>2</i>Asosiy panel</div>
+</section>
+
+<!-- ============ 3. CUSTOMERS ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body">
+      <div class="topbar">
+        <h2>Mijozlar <span class="muted" style="font-size:16px;font-weight:600">248</span></h2>
+        <div class="icon-btn"><svg width="20" height="20"><use href="#i-filter"/></svg></div>
+      </div>
+      <div class="search"><svg width="18" height="18"><use href="#i-search"/></svg>Ism, telefon yoki manzil…</div>
+      <div class="filters">
+        <span class="on">Hammasi</span><span>Kechikkan · 7</span><span>Bugun · 5</span><span>Yaqin</span>
+      </div>
+
+      <div class="card cust" style="margin-top:10px">
+        <div class="row">
+          <div class="avatar a2">DK</div>
+          <div class="grow"><div style="font-weight:600">Dilnoza Karimova</div><div class="small muted">+998 90 412 33 21</div></div>
+          <span class="chip red">−2 kun</span>
+        </div>
+        <div class="meta">
+          <div><span class="small muted">Oxirgi olgan</span><b>24 sen · 22 kun</b></div>
+          <div><span class="small muted">Idishlar</span><b>3 ta</b></div>
+        </div>
+        <div class="bar" style="margin-top:10px"><i style="width:100%;background:var(--red)"></i></div>
+      </div>
+
+      <div class="card cust">
+        <div class="row">
+          <div class="avatar a4">OQ</div>
+          <div class="grow"><div style="font-weight:600">"Oqtepa" ofis</div><div class="small muted">+998 71 200 10 10</div></div>
+          <span class="chip amber">2 kun qoldi</span>
+        </div>
+        <div class="meta">
+          <div><span class="small muted">Oxirgi olgan</span><b>28 sen · 18 kun</b></div>
+          <div><span class="small muted">Idishlar</span><b>12 ta</b></div>
+        </div>
+        <div class="bar" style="margin-top:10px"><i style="width:90%;background:var(--amber)"></i></div>
+      </div>
+
+      <div class="card cust">
+        <div class="row">
+          <div class="avatar a3">JT</div>
+          <div class="grow"><div style="font-weight:600">Jasur Toshmatov</div><div class="small muted">+998 93 555 07 08</div></div>
+          <span class="chip green">11 kun qoldi</span>
+        </div>
+        <div class="meta">
+          <div><span class="small muted">Oxirgi olgan</span><b>7 okt · 9 kun</b></div>
+          <div><span class="small muted">Idishlar</span><b>2 ta</b></div>
+        </div>
+        <div class="bar" style="margin-top:10px"><i style="width:45%;background:var(--green)"></i></div>
+      </div>
+    </div>
+    <nav class="tabbar">
+      <div class="tab"><svg width="22" height="22"><use href="#i-home"/></svg>Asosiy</div>
+      <div class="tab on"><svg width="22" height="22"><use href="#i-users"/></svg>Mijozlar</div>
+      <div class="tab fab"><div class="f"><svg width="24" height="24"><use href="#i-plus"/></svg></div></div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-map"/></svg>Xarita</div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-bell"/></svg>Eslatma</div>
+    </nav>
+    <div class="home-ind"></div>
+  </div></div>
+  <div class="shot-label"><i>3</i>Mijozlar ro'yxati</div>
+</section>
+
+<!-- ============ 4. CUSTOMER DETAIL ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body">
+      <div class="topbar">
+        <div class="icon-btn"><svg width="20" height="20"><use href="#i-back"/></svg></div>
+        <div style="font-weight:700">Mijoz</div>
+        <div class="icon-btn"><svg width="20" height="20"><use href="#i-more"/></svg></div>
+      </div>
+
+      <div class="card" style="padding:16px">
+        <div class="row">
+          <div class="avatar a2" style="width:54px;height:54px;border-radius:16px;font-size:17px">DK</div>
+          <div class="grow">
+            <div style="font-weight:700;font-size:17px">Dilnoza Karimova</div>
+            <div class="small muted">Mijoz #0142 · 2023-yildan</div>
+            <div style="display:flex;gap:6px;margin-top:6px"><span class="chip red">Muddati o'tdi</span><span class="chip gray"><svg width="11" height="11" style="color:#F59E0B"><use href="#i-star"/></svg>Doimiy</span></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+          <button class="btn ghost sm"><svg width="16" height="16"><use href="#i-phone"/></svg></button>
+          <button class="btn ghost sm"><svg width="16" height="16"><use href="#i-msg"/></svg></button>
+          <button class="btn primary sm"><svg width="16" height="16"><use href="#i-nav"/></svg>Yo'l</button>
+        </div>
+      </div>
+
+      <!-- mini map -->
+      <div class="card" style="padding:0;overflow:hidden;margin-top:10px">
+        <div style="position:relative;height:104px;background:#EEF0E8">
+          <svg viewBox="0 0 320 104" width="100%" height="104" preserveAspectRatio="xMidYMid slice">
+            <rect width="320" height="104" fill="#EEF0E8"/>
+            <rect x="20" y="10" width="70" height="36" rx="4" fill="#E2E5DA"/><rect x="200" y="58" width="90" height="40" rx="4" fill="#E2E5DA"/>
+            <rect x="110" y="62" width="60" height="34" rx="4" fill="#D6EBC8"/>
+            <path d="M0 52 H320" stroke="#FFD24D" stroke-width="9"/><path d="M180 0 V104" stroke="#fff" stroke-width="7"/><path d="M0 20 L120 104" stroke="#fff" stroke-width="5"/>
+          </svg>
+          <div class="pin" style="left:60%;top:52%"><div class="p" style="background:var(--red);color:#fff"><svg width="12" height="12"><use href="#i-pin"/></svg>Uy</div></div>
+        </div>
+        <div class="row" style="padding:10px 14px">
+          <svg width="18" height="18" style="color:var(--brand)"><use href="#i-pin"/></svg>
+          <div class="grow small"><b>Chilonzor 9-kv, 14-uy, 32-xon.</b><div class="muted">Mo'ljal: "Korzinka" yonida · 3-qavat</div></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <div class="card">
+          <div class="small muted">Oxirgi olgan</div>
+          <div style="font-weight:800;font-size:17px;margin-top:4px">24 sentabr</div>
+          <div class="small" style="color:var(--red);font-weight:600;margin-top:2px">22 kun oldin</div>
+        </div>
+        <div class="card">
+          <div class="small muted">Idishlar soni</div>
+          <div style="font-weight:800;font-size:17px;margin-top:4px">3 <span class="small muted">/ 19 L</span></div>
+          <div class="small muted" style="margin-top:2px">Qarzi: 1 idish</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;padding:12px 14px">
+        <div class="row">
+          <span class="avatar" style="width:36px;height:36px;border-radius:11px;background:var(--amber-soft);color:var(--amber)"><svg width="18" height="18"><use href="#i-bell"/></svg></span>
+          <div class="grow"><div style="font-weight:600;font-size:14px">Eslatma: har 20 kunda</div><div class="small muted">Keyingisi edi: 14 okt</div></div>
+          <span style="width:42px;height:24px;border-radius:24px;background:var(--brand);position:relative"><i style="position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff"></i></span>
+        </div>
+      </div>
+    </div>
+    <div style="padding:10px 18px 26px;background:var(--surface-2)">
+      <button class="btn primary"><svg width="18" height="18"><use href="#i-plus"/></svg>Yangi yetkazish</button>
+    </div>
+    <div class="home-ind"></div>
+  </div></div>
+  <div class="shot-label"><i>4</i>Mijoz kartasi</div>
+</section>
+
+<!-- ============ 5. MAP ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen">
+    <div class="map">
+      <svg viewBox="0 0 340 740" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="340" height="740" fill="#F2F1EC"/>
+        <g fill="#E6E4DC">
+          <rect x="14" y="70" width="90" height="110" rx="6"/><rect x="128" y="70" width="80" height="60" rx="6"/><rect x="232" y="60" width="100" height="120" rx="6"/>
+          <rect x="14" y="210" width="60" height="140" rx="6"/><rect x="226" y="214" width="110" height="80" rx="6"/>
+          <rect x="20" y="390" width="110" height="90" rx="6"/><rect x="232" y="320" width="100" height="150" rx="6"/>
+        </g>
+        <rect x="100" y="215" width="110" height="140" rx="10" fill="#D4EAC6"/>
+        <path d="M140 520 Q200 500 340 560 V740 H120 Z" fill="#CFE3F5"/>
+        <g stroke="#fff" stroke-linecap="round">
+          <path d="M0 196 H340" stroke-width="10"/><path d="M118 0 V520" stroke-width="10"/><path d="M220 0 V500" stroke-width="8"/>
+          <path d="M0 370 H230" stroke-width="7"/><path d="M0 495 L230 300" stroke-width="7"/>
+        </g>
+        <path d="M0 305 C80 300 160 320 340 305" stroke="#FFD24D" stroke-width="12" fill="none"/>
+        <path d="M0 305 C80 300 160 320 340 305" stroke="#F4B400" stroke-width="1" fill="none" opacity=".5"/>
+        <!-- route -->
+        <path d="M170 610 L118 520 L118 370 L60 305 L118 196 L220 196 L220 120" stroke="#2563EB" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0" opacity=".9"/>
+        <circle cx="170" cy="610" r="18" fill="#2563EB" opacity=".18"/><circle cx="170" cy="610" r="8" fill="#2563EB" stroke="#fff" stroke-width="3"/>
+        <text x="250" y="535" font-size="10" fill="#6B8CAE" font-family="Inter" font-style="italic">Ankhor kanali</text>
+        <text x="122" y="290" font-size="9" fill="#5C7B4E" font-family="Inter">Bog'</text>
+      </svg>
+      <div class="pin" style="left:18%;top:41%"><div class="p" style="background:var(--red);color:#fff">1 · DK</div></div>
+      <div class="pin" style="left:35%;top:26.5%"><div class="p" style="background:var(--amber);color:#fff">2 · Oqtepa</div></div>
+      <div class="pin" style="left:65%;top:16%"><div class="p" style="background:#fff;color:var(--ink)"><span class="d" style="background:var(--green)"></span>3 · JT</div></div>
+      <div class="pin" style="left:80%;top:37%"><div class="p" style="background:#fff;color:var(--ink)"><span class="d" style="background:var(--green)"></span>MR</div></div>
+    </div>
+
+    <div class="notch"></div>
+    <div class="status" style="position:relative;z-index:2"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div style="position:relative;z-index:2;padding:4px 16px;display:flex;gap:10px">
+      <div class="search" style="flex:1;box-shadow:var(--shadow);border:0"><svg width="18" height="18"><use href="#i-search"/></svg>Manzil qidirish</div>
+      <div class="icon-btn" style="width:46px;height:46px;border:0;box-shadow:var(--shadow)"><svg width="20" height="20"><use href="#i-layers"/></svg></div>
+    </div>
+    <div style="position:absolute;right:16px;top:380px;z-index:2" class="icon-btn"><svg width="20" height="20" style="color:var(--brand)"><use href="#i-locate"/></svg></div>
+    <div style="position:absolute;left:16px;top:388px;z-index:2;background:#fff;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:700;color:#E2231A;box-shadow:var(--shadow)">Yandex Maps</div>
+
+    <div class="sheet" style="z-index:3">
+      <div class="grab"></div>
+      <div class="row" style="justify-content:space-between">
+        <div><div style="font-weight:700;font-size:16px">Bugungi marshrut</div><div class="small muted">6 nuqta · 14.8 km · ~52 daq</div></div>
+        <span class="chip blue">Optimallashtirilgan</span>
+      </div>
+      <div class="row" style="margin-top:14px;padding:12px;background:var(--surface-2);border-radius:14px">
+        <div style="width:28px;height:28px;border-radius:9px;background:var(--red);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center">1</div>
+        <div class="grow"><div style="font-weight:600;font-size:14px">Dilnoza Karimova</div><div class="small muted">1.2 km · 3 idish · 2 kun kechikkan</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn ghost" style="flex:1;height:46px"><svg width="18" height="18"><use href="#i-phone"/></svg></button>
+        <button class="btn primary" style="flex:3;height:46px"><svg width="18" height="18"><use href="#i-nav"/></svg>Yandex Navigator</button>
+      </div>
+    </div>
+    <div class="home-ind" style="z-index:4"></div>
+  </div></div>
+  <div class="shot-label"><i>5</i>Xarita · Yandex Maps</div>
+</section>
+
+<!-- ============ 6. NEW DELIVERY ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen" style="background:#fff">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body">
+      <div class="topbar">
+        <div class="icon-btn"><svg width="20" height="20"><use href="#i-back"/></svg></div>
+        <div style="font-weight:700">Yetkazib berish</div>
+        <div style="width:40px"></div>
+      </div>
+      <div class="row" style="padding:12px;background:var(--surface-2);border-radius:16px">
+        <div class="avatar a2">DK</div>
+        <div class="grow"><div style="font-weight:600">Dilnoza Karimova</div><div class="small muted">Chilonzor 9-kv, 14-uy</div></div>
+        <span class="small" style="color:var(--brand);font-weight:600">O'zgartirish</span>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="lbl">Berilgan idish (19 L)</div>
+        <div class="stepper"><button>−</button><b>3</b><button>+</button></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="lbl">Qaytarilgan bo'sh idish</div>
+        <div class="stepper"><button>−</button><b>2</b><button>+</button></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;box-shadow:none;border:1px solid var(--line)">
+        <div class="kv"><span>Sana</span><b>16 okt 2026, 10:12</b></div>
+        <div class="kv"><span>Mijozda idish (balans)</span><b>3 → 4</b></div>
+        <div class="kv"><span>Summa</span><b>45 000 so'm</b></div>
+        <div class="kv"><span>To'lov</span><b style="display:flex;gap:6px"><span class="chip blue">Naqd</span><span class="chip gray">Karta</span></b></div>
+      </div>
+
+      <div class="row" style="margin-top:12px;padding:12px;border-radius:14px;background:var(--amber-soft)">
+        <svg width="20" height="20" style="color:var(--amber);flex:none"><use href="#i-cal"/></svg>
+        <span style="font-size:12.5px;color:#92400E;line-height:1.4">Keyingi eslatma avtomatik: <b>5 noyabr</b> (20 kundan so'ng)</span>
+      </div>
+    </div>
+    <div style="padding:10px 18px 26px">
+      <button class="btn primary"><svg width="18" height="18"><use href="#i-check"/></svg>Tasdiqlash</button>
+    </div>
+    <div class="home-ind"></div>
+  </div></div>
+  <div class="shot-label"><i>6</i>Yetkazishni qayd etish</div>
+</section>
+
+<!-- ============ 7. REMINDERS ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body">
+      <div class="topbar">
+        <h2>Eslatmalar</h2>
+        <span class="chip gray"><svg width="12" height="12"><use href="#i-clock"/></svg>Sikl: 20 kun</span>
+      </div>
+
+      <div class="card row" style="gap:16px">
+        <div class="ring">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="40" fill="none" stroke="var(--surface-2)" stroke-width="10"/>
+            <circle cx="48" cy="48" r="40" fill="none" stroke="var(--red)" stroke-width="10" stroke-dasharray="35 252" stroke-linecap="round" transform="rotate(-90 48 48)"/>
+            <circle cx="48" cy="48" r="40" fill="none" stroke="var(--amber)" stroke-width="10" stroke-dasharray="75 252" stroke-dashoffset="-41" stroke-linecap="round" transform="rotate(-90 48 48)"/>
+            <circle cx="48" cy="48" r="40" fill="none" stroke="var(--green)" stroke-width="10" stroke-dasharray="120 252" stroke-dashoffset="-122" stroke-linecap="round" transform="rotate(-90 48 48)"/>
+          </svg>
+          <div class="c"><div><b style="font-size:20px">248</b><div class="small muted" style="font-size:10px">mijoz</div></div></div>
+        </div>
+        <div class="grow" style="display:grid;gap:7px;font-size:13px">
+          <div class="row" style="gap:8px"><i style="width:8px;height:8px;border-radius:3px;background:var(--red)"></i><span class="grow">Kechikkan</span><b>7</b></div>
+          <div class="row" style="gap:8px"><i style="width:8px;height:8px;border-radius:3px;background:var(--amber)"></i><span class="grow">1–3 kun ichida</span><b>15</b></div>
+          <div class="row" style="gap:8px"><i style="width:8px;height:8px;border-radius:3px;background:var(--green)"></i><span class="grow">Hali vaqt bor</span><b>226</b></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3 style="color:var(--red)">● Kechikkan</h3><a href="#">Hammasiga SMS</a></div>
+      <div class="card" style="padding:4px 14px">
+        <div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <div class="avatar a2" style="width:36px;height:36px;font-size:12px">DK</div>
+          <div class="grow"><div style="font-weight:600;font-size:14px">Dilnoza Karimova</div><div class="small muted">24 sen olgan · 3 idish</div></div>
+          <span class="chip red">+2 kun</span>
+        </div>
+        <div class="row" style="padding:10px 0">
+          <div class="avatar a5" style="width:36px;height:36px;font-size:12px">BN</div>
+          <div class="grow"><div style="font-weight:600;font-size:14px">Bekzod Nurmatov</div><div class="small muted">20 sen olgan · 2 idish</div></div>
+          <span class="chip red">+6 kun</span>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3 style="color:var(--amber)">● Yaqinlashmoqda</h3><a href="#">Barchasi</a></div>
+      <div class="card" style="padding:4px 14px">
+        <div class="timeline" style="padding-top:10px">
+          <div class="tl"><div class="row"><div class="grow"><div style="font-weight:600;font-size:14px">"Oqtepa" ofis</div><div class="small muted">18 okt · 12 idish</div></div><span class="chip amber">2 kun</span></div></div>
+          <div class="tl"><div class="row"><div class="grow"><div style="font-weight:600;font-size:14px">Malika Rahimova</div><div class="small muted">19 okt · 1 idish</div></div><span class="chip amber">3 kun</span></div></div>
+        </div>
+      </div>
+    </div>
+    <nav class="tabbar">
+      <div class="tab"><svg width="22" height="22"><use href="#i-home"/></svg>Asosiy</div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-users"/></svg>Mijozlar</div>
+      <div class="tab fab"><div class="f"><svg width="24" height="24"><use href="#i-plus"/></svg></div></div>
+      <div class="tab"><svg width="22" height="22"><use href="#i-map"/></svg>Xarita</div>
+      <div class="tab on"><svg width="22" height="22"><use href="#i-bell"/></svg>Eslatma</div>
+    </nav>
+    <div class="home-ind"></div>
+  </div></div>
+  <div class="shot-label"><i>7</i>Eslatmalar · 20 kunlik sikl</div>
+</section>
+
+<!-- ============ 8. SUBSCRIPTION ============ -->
+<section class="shot">
+  <div class="phone"><div class="screen" style="background:#0F172A;color:#fff">
+    <div class="notch"></div>
+    <div class="status"><span>09:41</span><span class="r">●●● 5G ▮</span></div>
+    <div class="body" style="display:flex;flex-direction:column">
+      <div class="topbar">
+        <div class="icon-btn" style="background:rgba(255,255,255,.08);border-color:transparent;color:#fff"><svg width="20" height="20"><use href="#i-back"/></svg></div>
+        <div style="font-weight:700">Obuna</div>
+        <div style="width:40px"></div>
+      </div>
+
+      <div style="text-align:center;margin-top:8px">
+        <span class="chip" style="background:rgba(59,130,246,.18);color:#93C5FD">KURYER PRO</span>
+        <div style="margin-top:14px;font-size:52px;font-weight:800;letter-spacing:-.04em">$50<span style="font-size:17px;font-weight:500;color:#94A3B8;letter-spacing:0"> / oy</span></div>
+        <p style="color:#94A3B8;font-size:13.5px;margin-top:4px">Bitta kuryer uchun to'liq imkoniyat</p>
+      </div>
+
+      <div style="margin-top:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:12px 16px">
+        <div class="check"><i><svg width="12" height="12"><use href="#i-check"/></svg></i>Cheksiz mijozlar bazasi va ma'lumotlari</div>
+        <div class="check"><i><svg width="12" height="12"><use href="#i-check"/></svg></i>Ichki Yandex xarita va marshrut</div>
+        <div class="check"><i><svg width="12" height="12"><use href="#i-check"/></svg></i>Oxirgi buyurtma va idishlar hisobi</div>
+        <div class="check"><i><svg width="12" height="12"><use href="#i-check"/></svg></i>20 kunlik avtomatik eslatmalar</div>
+        <div class="check"><i><svg width="12" height="12"><use href="#i-check"/></svg></i>Mijozga SMS / Telegram xabar</div>
+      </div>
+
+      <div class="row" style="margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.05)">
+        <svg width="20" height="20" style="color:#93C5FD"><use href="#i-cal"/></svg>
+        <div class="grow small"><div style="font-weight:600">Keyingi to'lov</div><div style="color:#94A3B8">16 noyabr 2026</div></div>
+        <span class="chip" style="background:rgba(22,163,74,.2);color:#4ADE80">Faol</span>
+      </div>
+
+      <div style="margin-top:auto;margin-bottom:34px">
+        <button class="btn primary">Obunani uzaytirish · $50</button>
+        <p style="text-align:center;font-size:11.5px;color:#64748B;margin-top:10px">Click · Payme · Uzcard · Humo</p>
+      </div>
+    </div>
+    <div class="home-ind" style="background:#fff"></div>
+  </div></div>
+  <div class="shot-label"><i>8</i>Obuna — oyiga $50</div>
+</section>
+
+</main>
+<footer style="text-align:center;padding:20px 0 48px;font-size:12px;color:var(--ink-3)">Distributsiya · Kuryer ilovasi UI konsepti</footer>
+</body>
+</html>
