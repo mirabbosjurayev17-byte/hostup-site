@@ -1,0 +1,20 @@
+[package]
+name = "varaq"
+version = "0.1.0"
+edition = "2024"
+description = "Varaq — Mac va Windows uchun PDF ko'ruvchi va muharrir"
+license = "MIT"
+
+[dependencies]
+anyhow = "1.0.105"
+eframe = { version = "0.38", features = ["glow"] }
+env_logger = "0.11.13"
+log = "0.4.35"
+pdfium-render = "0.9.7"
+rfd = "0.18"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

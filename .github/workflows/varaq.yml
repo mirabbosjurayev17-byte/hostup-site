@@ -1,0 +1,75 @@
+name: Varaq (desktop)
+
+on:
+  push:
+    paths: ["varaq/**", ".github/workflows/varaq.yml"]
+  pull_request:
+    paths: ["varaq/**", ".github/workflows/varaq.yml"]
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: varaq
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "clippy, rustfmt" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: varaq }
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-0 libgtk-3-dev
+      - run: scripts/fetch-pdfium.sh linux-x64
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, target: aarch64-apple-darwin, pdfium: mac-arm64, name: varaq-macos-arm64 }
+          - { os: macos-13, target: x86_64-apple-darwin, pdfium: mac-x64, name: varaq-macos-x64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, pdfium: win-x64, name: varaq-windows-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: varaq, key: "${{ matrix.target }}" }
+      - run: scripts/fetch-pdfium.sh ${{ matrix.pdfium }}
+      - run: cargo build --release --target ${{ matrix.target }}
+
+      - name: macOS .app va .dmg
+        if: runner.os == 'macOS'
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          app=dist/Varaq.app
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
+          cp target/${{ matrix.target }}/release/varaq "$app/Contents/MacOS/"
+          cp pdfium/lib/libpdfium.dylib "$app/Contents/Frameworks/"
+          sed "s/__VERSION__/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+          # Imzosiz (ad-hoc) imzo: Apple Silicon'da ishga tushishi uchun shart.
+          codesign --force --deep --sign - "$app"
+          hdiutil create -volname Varaq -srcfolder dist -ov -format UDZO dist/${{ matrix.name }}.dmg
+
+      - name: Windows zip
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p dist/Varaq
+          cp target/${{ matrix.target }}/release/varaq.exe dist/Varaq/Varaq.exe
+          cp pdfium/lib/pdfium.dll dist/Varaq/
+          cd dist && 7z a ${{ matrix.name }}.zip Varaq
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            varaq/dist/*.dmg
+            varaq/dist/*.zip
