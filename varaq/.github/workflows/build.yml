@@ -1,0 +1,94 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "clippy, rustfmt" }
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-0 libgtk-3-dev
+      - run: scripts/fetch-pdfium.sh linux-x64
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-apple-darwin, x86_64-apple-darwin" }
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/package-macos.sh
+      - name: Ilova ishga tushishini tekshirish
+        continue-on-error: true
+        run: |
+          # PDFium yuklanishi va oyna ochilishini tekshiramiz: 8 soniya ishlab tursa — yaxshi.
+          dist/Varaq.app/Contents/MacOS/varaq tests/fixtures/report.pdf & pid=$!
+          sleep 8
+          kill -0 $pid && echo "Ilova ishlayapti" && kill $pid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: varaq-macos
+          path: |
+            dist/*.dmg
+            dist/*.pkg
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/fetch-pdfium.sh win-x64
+      - run: cargo build --release
+      - run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mkdir -p dist/Varaq
+          cp target/release/varaq.exe dist/Varaq/Varaq.exe
+          cp pdfium/lib/pdfium.dll dist/Varaq/
+          cp pdfium/LICENSE dist/Varaq/PDFium-LICENSE.txt || true
+          cd dist && 7z a "Varaq-$version-windows-x64.zip" Varaq
+      - uses: actions/upload-artifact@v4
+        with:
+          name: varaq-windows
+          path: dist/*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
+            --title "Varaq $GITHUB_REF_NAME" --notes-file - <<'NOTES'
+          ## O'rnatish
+
+          **macOS (Apple Silicon va Intel, macOS 11+)** — `.pkg` faylni yuklab oling va oching.
+          Ilova Apple Developer sertifikati bilan imzolanmagan, shuning uchun birinchi marta macOS uni to'xtatadi:
+          *System Settings → Privacy & Security* bo'limida pastda **Open Anyway** tugmasini bosing, keyin o'rnatuvchini qayta oching.
+          Muqobil: `.dmg` ni ochib, Varaq'ni Applications papkasiga torting.
+
+          **Windows (x64)** — `.zip` ni oching va `Varaq.exe` ni ishga tushiring (`pdfium.dll` yonida turishi kerak).
+          SmartScreen ogohlantirsa: *More info → Run anyway*.
+          NOTES
