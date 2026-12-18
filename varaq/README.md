@@ -27,18 +27,29 @@ Mac va Windows uchun PDF ko'ruvchi va muharrir. Rust'da yozilgan, interfeysi
 | PageUp / PageDown / Home / End | Sahifalar bo'ylab harakat |
 | Esc | Qidiruvni yopish / tanlash asbobiga qaytish |
 
-## Ishga tushirish
+## O'rnatish
+
+Tayyor fayllar [Releases](../../releases) bo'limida:
+
+- **macOS** (Apple Silicon va Intel, macOS 11+): `Varaq-<versiya>-macos.pkg` installer yoki `.dmg`.
+- **Windows** (x64): `Varaq-<versiya>-windows-x64.zip`.
+
+Ilova Apple Developer sertifikati bilan imzolanmagan. Shuning uchun macOS birinchi
+ochishda uni to'xtatadi. *System Settings → Privacy & Security* bo'limida pastda
+**Open Anyway** tugmasini bosing va faylni qayta oching. Bu bir marta qilinadi.
+
+## Dasturchilar uchun
 
 Rust (stable) kerak.
 
 ```bash
-cd varaq
 scripts/fetch-pdfium.sh      # PDFium kutubxonasini ./pdfium ga yuklaydi
 cargo run -- fayl.pdf
 cargo test                   # 13 ta test
+scripts/package-macos.sh     # faqat Mac'da: dist/ ichida .app, .dmg, .pkg
 ```
 
-Windows'da `scripts/fetch-pdfium.sh` Git Bash ichida ishlaydi.
+Windows'da skriptlar Git Bash ichida ishlaydi.
 
 Dastur PDFium kutubxonasini shu joylardan qidiradi: `VARAQ_PDFIUM_DIR`, dastur
 fayli yonida, `lib/`, macOS'da `Contents/Frameworks`, `./pdfium/lib`.
@@ -46,23 +57,19 @@ fayli yonida, `lib/`, macOS'da `Contents/Frameworks`, `./pdfium/lib`.
 Grafik drayver muammosi bo'lsa, OpenGL renderer'ni majburlash mumkin:
 `VARAQ_RENDERER=glow`. Odatda dastur o'zi shunga o'tadi.
 
-## Mac va Windows uchun yig'ish
+## Yig'ish va release
 
-Repodagi `.github/workflows/varaq.yml` har bir push'da quyidagilarni qiladi:
+`.github/workflows/build.yml` har bir push'da Linux'da `fmt`, `clippy` va testlarni
+ishga tushiradi, keyin macOS (`.dmg` + `.pkg`) va Windows (`.zip`) fayllarini yig'adi.
+Ular Actions artifact sifatida yuklanadi.
 
-1. Linux'da `fmt`, `clippy` va testlarni ishga tushiradi.
-2. Yig'adi va GitHub Actions artifact sifatida yuklaydi:
-   - `varaq-macos-arm64.dmg` (Apple Silicon), `varaq-macos-x64.dmg` (Intel Mac);
-   - `varaq-windows-x64.zip` (ichida `Varaq.exe` va `pdfium.dll`).
-
-Mac versiyasi Apple Developer sertifikati bilan imzolanmagan, faqat "ad-hoc" imzo
-bor. Birinchi marta ochishda ilovani o'ng tugma bilan bosib, **Open** ni tanlash
-kerak. Rasmiy imzo va notarizatsiya uchun Apple Developer akkaunti kerak.
+`v*` ko'rinishidagi tag push qilinsa (masalan `git tag v0.1.1 && git push --tags`),
+shu fayllar bilan avtomatik GitHub Release yaratiladi. Versiya `Cargo.toml` dan olinadi.
 
 ## Tuzilishi
 
 ```
-src/main.rs      ishga tushirish, renderer tanlash
+src/main.rs      ishga tushirish, renderer tanlash, oyna ikonkasi
 src/engine.rs    PDFium kutubxonasini topish va yuklash
 src/document.rs  hujjat modeli: render, sahifa amallari, qidiruv, belgilash, undo, saqlash + testlar
 src/app.rs       interfeys

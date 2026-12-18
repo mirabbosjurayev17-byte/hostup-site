@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PDFium kutubxonasini yuklab, ./pdfium papkasiga joylaydi.
 # Ishlatish: scripts/fetch-pdfium.sh [platforma]
-#   platforma: mac-arm64 | mac-x64 | win-x64 | linux-x64 (standart: joriy tizim)
+#   platforma: mac-univ | mac-arm64 | mac-x64 | win-x64 | linux-x64 (standart: joriy tizim)
 set -euo pipefail
 
 PDFIUM_VERSION="${PDFIUM_VERSION:-8206}"

@@ -51,13 +51,19 @@ fn run(
     initial: Option<PathBuf>,
     renderer: eframe::Renderer,
 ) -> eframe::Result<()> {
+    let mut viewport = eframe::egui::ViewportBuilder::default()
+        .with_title("Varaq")
+        .with_inner_size([1200.0, 850.0])
+        .with_min_inner_size([640.0, 420.0])
+        .with_drag_and_drop(true);
+    match eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png")) {
+        Ok(icon) => viewport = viewport.with_icon(icon),
+        Err(e) => log::warn!("Ikonka yuklanmadi: {e}"),
+    }
+
     let options = eframe::NativeOptions {
         renderer,
-        viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("Varaq")
-            .with_inner_size([1200.0, 850.0])
-            .with_min_inner_size([640.0, 420.0])
-            .with_drag_and_drop(true),
+        viewport,
         ..Default::default()
     };
 
